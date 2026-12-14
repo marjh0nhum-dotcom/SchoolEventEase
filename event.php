@@ -1,0 +1,12 @@
+<?php require_once __DIR__.'/config/app.php'; $id=(int)($_GET['id']??0); $stmt=$pdo->prepare("SELECT * FROM events WHERE id=? AND status='published'"); $stmt->execute([$id]); $event=$stmt->fetch(); if(!$event){http_response_code(404);exit('Event not found.');} $pageTitle=$event['title']; require __DIR__.'/includes/header.php'; ?>
+<div class="panel"><span class="tag"><?= e($event['category']) ?></span><h1><?= e($event['title']) ?></h1><p class="muted">📅 <?= e(date('F j, Y',strtotime($event['event_date']))) ?> · <?= e(date('g:i A',strtotime($event['event_time']))) ?> · 📍 <?= e($event['venue']) ?></p><p class="detail"><?= e($event['description']) ?></p>
+<section class="weather-panel event-weather" data-event-weather data-venue="<?= e($event['venue']) ?>" data-date="<?= e($event['event_date']) ?>" aria-labelledby="event-weather-title">
+  <span class="tag">OPEN-METEO FORECAST</span><h2 id="event-weather-title">Weather for this event</h2>
+  <p class="muted">Location: <?= e($event['venue']) ?> · Event date: <?= e(date('F j, Y',strtotime($event['event_date']))) ?></p>
+  <p class="muted" data-weather-status role="status" aria-live="polite">Checking forecast availability…</p>
+  <div class="weather-result" data-weather-result hidden></div>
+  <small class="muted">Forecasts are estimates, not official warnings. Check PAGASA/local advisories before event safety decisions. If the venue name is not specific enough, update it to include the town or city.</small>
+  <p class="weather-credit"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo</a></p>
+</section><p><strong>Registration deadline:</strong> <?= $event['registration_deadline'] ? e(date('F j, Y',strtotime($event['registration_deadline']))) : 'Not specified' ?></p>
+<?php if(is_logged_in() && $_SESSION['user']['role']==='student'): ?><form method="post" action="user/register_event.php" class="form-actions"><input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><input type="hidden" name="event_id" value="<?= (int)$event['id'] ?>"><button class="btn" type="submit" data-confirm="Register for this school event?">Register for this event</button></form><?php elseif(!is_logged_in()): ?><a class="btn" href="login.php">Login to register</a><?php else: ?><p class="muted">Administrators manage registrations from the dashboard.</p><?php endif; ?></div>
+<?php require __DIR__.'/includes/footer.php'; ?>
